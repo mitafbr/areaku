@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AREAKU untuk Pedagang</title>
+<link rel="icon" href="../assets/img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  /* Kiri: cerita singkat untuk pedagang. Kanan: masuk dengan Google, lalu daftar lapak. */
+  body { background: linear-gradient(135deg, var(--mint-soft), var(--bg) 55%, var(--salmon-tint)); min-height: 100vh; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; min-height: 100vh; }
+  .story h1 { font-size: clamp(32px, 4.4vw, 50px); margin: 22px 0 14px; }
+  .story h1 em { font-style: normal; background: linear-gradient(transparent 62%, var(--mint) 62%); }
+  .steps { list-style: none; padding: 0; margin: 22px 0; display: grid; gap: 12px; }
+  .steps li { display: flex; gap: 12px; align-items: center; background: rgba(255,255,255,.7); border: 1px solid var(--line); border-radius: 18px; padding: 14px; animation: pop .5s var(--ease) both; }
+  .steps li:nth-child(2) { animation-delay: .1s; } .steps li:nth-child(3) { animation-delay: .2s; }
+  .steps .n { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--salmon); color: #fff; flex: none; }
+  .box { padding: 28px; border-radius: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .gbig { min-height: 54px; font-size: 16px; }
+  form { display: flex; flex-direction: column; gap: 12px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .seg button { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: 12px 6px; font-weight: 700; cursor: pointer; font-size: 13px; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: transform .15s var(--ease); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); transform: translateY(-2px); }
+  .days { display: flex; gap: 6px; flex-wrap: wrap; }
+  .days button { width: 44px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-weight: 700; cursor: pointer; }
+  .days button[aria-pressed="true"] { background: var(--mint); border-color: var(--mint-strong); }
+  .mrow { display: grid; grid-template-columns: 1fr 120px; gap: 8px; }
+  .who { display: flex; gap: 12px; align-items: center; background: var(--bg); border-radius: 16px; padding: 10px 12px; }
+  .who .av { width: 38px; height: 38px; border-radius: 50%; background: var(--salmon); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; gap: 24px; } .story .steps { display: none; } .story h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="story">
+    <a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt=""><span><b>AREAKU</b><small>untuk pedagang keliling</small></span></a>
+    <h1>Pembeli menemukan gerobakmu <em>sekali klik</em>, tanpa balas chat posisi.</h1>
+    <p class="muted" style="font-size:17px">Gratis. Masuk dengan akun Google, tekan ON saat mulai jualan, dan titikmu ikut berjalan di peta pembeli selama kamu keliling.</p>
+    <ol class="steps">
+      <li><span class="n"><i data-ic="user" data-size="22"></i></span><span><strong>Masuk dengan Google + nomor HP</strong><br><span class="muted">Tanpa kata sandi baru.</span></span></li>
+      <li><span class="n"><i data-ic="power" data-size="22"></i></span><span><strong>Tekan ON saat jualan</strong><br><span class="muted">GPS HP membagikan posisi gerobak, ikut bergerak saat keliling.</span></span></li>
+      <li><span class="n"><i data-ic="gerobak" data-size="22"></i></span><span><strong>Pembeli datang</strong><br><span class="muted">Mereka melihat jarak, menu, dan jam bukamu.</span></span></li>
+    </ol>
+  </section>
+
+  <section class="box glass" id="box">
+    <div id="sIn">
+      <h2 style="font-size:28px">Masuk ke lapakmu</h2>
+      <p class="muted" style="margin:6px 0 16px">Pedagang baru otomatis diajak mendaftarkan lapak.</p>
+      <button class="btn dark block gbig" id="btnG" type="button"><i data-ic="user"></i>Masuk dengan akun Google</button>
+      <p class="muted" style="font-size:12px;margin-top:12px">Dengan masuk, kamu setuju lokasi lapak hanya dibagikan saat lapak ON.</p>
+    </div>
+
+    <form id="fUp" hidden>
+      <div class="who" id="who"></div>
+      <h2 style="font-size:26px">Daftarkan lapakmu</h2>
+      <label class="field">Nama lapak<input id="upShop" required placeholder="Basreng Mang Udin" value="Es Teh Mbak Sari"></label>
+      <span style="font-size:13px;font-weight:700">Jenis lapak</span>
+      <div class="seg" id="seg"></div>
+      <span style="font-size:13px;font-weight:700">Menu awal (bisa ditambah nanti)</span>
+      <div class="mrow"><input class="input" id="m1" placeholder="Nama menu" value="Es teh jumbo"><input class="input" id="p1" type="number" min="0" step="500" value="5000" aria-label="Harga menu 1"></div>
+      <div class="mrow"><input class="input" id="m2" placeholder="Nama menu" value="Es jeruk"><input class="input" id="p2" type="number" min="0" step="500" value="6000" aria-label="Harga menu 2"></div>
+      <span style="font-size:13px;font-weight:700">Hari jualan</span>
+      <div class="days" id="days"></div>
+      <div class="two"><label class="field">Jam buka<input id="upOpen" type="time" value="10:00"></label><label class="field">Jam tutup<input id="upClose" type="time" value="17:00"></label></div>
+      <label class="field">Lokasi mangkal biasanya<input id="upPlace" placeholder="Depan kampus UDINUS" value="Depan Kampus UDINUS"></label>
+      <div class="err" id="upErr"></div>
+      <button class="btn primary block" type="submit"><i data-ic="check"></i>Simpan lapak</button>
+      <p class="muted" style="font-size:12px">Lapak baru dicek admin dulu sebelum tampil di peta pembeli.</p>
+    </form>
+  </section>
+</main>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/icons.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/fx.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  paintIcons();
+  const next = () => { if (Store.me()) { location.href = "dashboard.html"; return; } const u = Store.user(); if (!u) return;
+    $("sIn").hidden = true; $("fUp").hidden = false; $("who").innerHTML = `<span class="av">${UI.esc(u.name[0])}</span><span><b>${UI.esc(u.name)}</b><br><small class="muted">${UI.esc(u.email)} · ${UI.esc(u.phone)}</small></span><button class="btn small ghost" type="button" id="swap" style="margin-left:auto">Ganti akun</button>`;
+    $("swap").onclick = () => { Store.logout(); $("fUp").hidden = true; $("sIn").hidden = false; }; };
+  if (Store.user() && Store.user().phone) next();
+  $("btnG").onclick = () => Auth.open({ role: "seller", base: "../", onDone: next });
+
+  let cat = "gerobak";
+  $("seg").innerHTML = Object.entries(UI.CAT).map(([k, c]) => `<button type="button" data-c="${k}" aria-pressed="${k === cat}">${ICON(c.ic, 26)}${c.label}</button>`).join("");
+  $("seg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; FX.click(); cat = b.dataset.c; [...$("seg").children].forEach(x => x.setAttribute("aria-pressed", x === b)); };
+  const D = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"], days = new Set([1, 2, 3, 4, 5, 6]);
+  $("days").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-d="${i}" aria-pressed="${days.has(i)}">${D[i]}</button>`).join("");
+  $("days").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const d = +b.dataset.d; days.has(d) ? days.delete(d) : days.add(d); b.setAttribute("aria-pressed", days.has(d)); };
+  $("fUp").onsubmit = (e) => {
+    e.preventDefault();
+    if (!$("upShop").value.trim()) { $("upErr").textContent = "Nama lapak wajib diisi."; return; }
+    if (!days.size) { $("upErr").textContent = "Pilih minimal satu hari jualan."; return; }
+    const menu = [[$("m1").value, $("p1").value], [$("m2").value, $("p2").value]].filter(m => m[0].trim()).map(m => ({ n: m[0].trim(), p: Number(m[1]) || 0, ok: true }));
+    Store.createVendor({ shop: $("upShop").value.trim(), category: cat, menu, days: [...days], from: $("upOpen").value, to: $("upClose").value, place: $("upPlace").value.trim() });
+    location.href = "dashboard.html?baru=1";
+  };
+}
+</script>
+</body>
+</html>

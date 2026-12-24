@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beranda Pedagang · AREAKU</title>
+<link rel="icon" href="../assets/img/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  /* Navbar atas. Kiri: kartu ON/OFF + peta posisi gerobak yang ikut berjalan. Kanan: tab Menu / Jam / Statistik / Profil. */
+  .top { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; background: rgba(243,250,246,.88); backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 440px 1fr; gap: 24px; align-items: start; }
+  .hello h1 { font-size: 32px; } .hello p { margin-top: 4px; }
+  .status { margin-top: 16px; padding: 22px; border-radius: 28px; display: flex; flex-direction: column; gap: 14px; transition: background .5s, color .5s, box-shadow .5s; }
+  .status.on { background: var(--open); color: #fff; border-color: transparent; box-shadow: 0 16px 36px rgba(22,122,80,.32); }
+  .toggle { display: flex; align-items: center; gap: 16px; }
+  .big-sw { width: 132px; height: 66px; border-radius: 999px; border: 0; background: #c9d5cf; position: relative; cursor: pointer; flex: none; transition: background .3s; box-shadow: inset 0 2px 6px rgba(0,0,0,.12); }
+  .big-sw::before { content: "OFF"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font: 800 16px var(--display); color: #5d6b65; }
+  .big-sw i { position: absolute; top: 6px; left: 6px; width: 54px; height: 54px; border-radius: 50%; background: #fff; box-shadow: 0 4px 10px rgba(0,0,0,.2); display: grid; place-items: center; color: var(--salmon); transition: left .4s var(--ease), color .3s; }
+  .big-sw[aria-checked="true"] { background: #fff; } .big-sw[aria-checked="true"]::before { content: "ON"; left: 22px; right: auto; color: var(--open); }
+  .big-sw[aria-checked="true"] i { left: 72px; background: var(--open); color: #fff; }
+  .status.loading .big-sw i { animation: breathe .9s infinite; } @keyframes breathe { 50% { transform: scale(.85); } }
+  .toggle b { font: 800 22px var(--display); display: block; } .toggle small { opacity: .85; }
+  #mini { width: 100%; height: 240px; border-radius: 20px; overflow: hidden; }
+  .live-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; font-weight: 600; }
+  .live-row .pill { background: rgba(255,255,255,.2); color: #fff; }
+  .status .btn { color: var(--ink); }
+  .status:not(.on) .live-row .pill { background: var(--bg); color: var(--muted); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .stat { padding: 14px; border-radius: 20px; } .stat b { font: 800 26px var(--display); display: block; } .stat small { font-weight: 600; color: var(--muted); }
+  .tabs { display: flex; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 5px; margin-bottom: 16px; overflow-x: auto; }
+  .tabs button { border: 0; background: transparent; padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; color: var(--muted); white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+  .pane { padding: 20px; display: flex; flex-direction: column; gap: 14px; animation: pop .3s var(--ease); }
+  .menu-row { display: grid; grid-template-columns: 1fr 130px auto auto; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 16px; }
+  .menu-row input { min-height: 42px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); width: 100%; }
+  .menu-row.off input { color: var(--closed); text-decoration: line-through; }
+  .slot { border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .days button { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 9px 0; font-weight: 700; cursor: pointer; }
+  .days button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .bars { display: flex; align-items: flex-end; gap: 12px; height: 150px; padding: 10px 4px 0; }
+  .bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .bars i { width: 100%; border-radius: 10px 10px 4px 4px; background: var(--mint); display: block; transition: height .8s var(--ease); }
+  .bars div.top i { background: var(--salmon); }
+  .pro { background: var(--ink); color: #fff; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 10px; } .pro h3 { font-size: 22px; color: var(--mint); }
+  .banner { padding: 14px 16px; border-radius: 18px; background: #fbefd9; color: #7a5410; font-weight: 600; font-size: 14px; }
+  @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; padding: 16px; } .menu-row { grid-template-columns: 1fr 100px auto; } .menu-row .del { grid-column: 3; } .top { padding: 10px 14px; } .top .label { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt=""><span><b>AREAKU</b><small>Beranda pedagang</small></span></a>
+  <div style="display:flex;gap:8px"><a class="btn small" href="../index.html" target="_blank"><i data-ic="globe" data-size="16"></i><span class="label">Lihat peta pembeli</span></a><button class="btn small" id="logout" type="button"><i data-ic="logout" data-size="16"></i><span class="label">Keluar</span></button></div>
+</header>
+<main class="wrap">
+  <section>
+    <div class="hello"><p class="muted" id="greet">Halo,</p><h1 id="owner">Pedagang</h1><p class="muted" id="shopName"></p></div>
+    <div class="banner" id="verifyBanner" hidden style="margin-top:14px">Lapakmu sedang dicek admin. Setelah disetujui, lapak tampil di peta pembeli.</div>
+    <div class="status card" id="status">
+      <div class="toggle"><button class="big-sw" id="power" role="switch" aria-checked="false" aria-label="Lapak ON atau OFF"><i data-ic="power" data-size="26"></i></button>
+        <span><b id="powerTxt">Lapak OFF</b><small id="statusTxt">Geser ke ON saat mulai jualan.</small></span></div>
+      <div id="mini" hidden></div>
+      <div class="live-row" id="liveRow" hidden><span class="pill" id="lastSeen">-</span><span class="pill" id="trip">0 m keliling</span>
+        <button class="btn small" id="simBtn" type="button" style="margin-left:auto"><i data-ic="route" data-size="16"></i>Simulasi keliling</button></div>
+    </div>
+    <div class="stats">
+      <div class="stat card"><b id="sViews">0</b><small>dilihat hari ini</small></div>
+      <div class="stat card" style="background:var(--salmon-tint)"><b id="sFavs">0</b><small>memfavoritkan</small></div>
+      <div class="stat card"><b id="sRate">-</b><small>rating</small></div>
+    </div>
+  </section>
+  <section>
+    <div class="tabs" role="tablist" id="tabs">
+      <button type="button" role="tab" data-t="menu" aria-selected="true"><i data-ic="resto" data-size="16"></i>Menu & harga</button>
+      <button type="button" role="tab" data-t="jam" aria-selected="false"><i data-ic="clock" data-size="16"></i>Jam buka-tutup</button>
+      <button type="button" role="tab" data-t="stat" aria-selected="false"><i data-ic="chart" data-size="16"></i>Statistik & Pro</button>
+      <button type="button" role="tab" data-t="profil" aria-selected="false"><i data-ic="user" data-size="16"></i>Profil</button>
+    </div>
+    <div class="pane card" data-p="menu">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="font-size:24px">Menu & harga</h2><button class="btn small primary" id="addMenu" type="button"><i data-ic="plus" data-size="16"></i>Tambah</button></div>
+      <p class="muted">Matikan menu yang habis supaya pembeli tidak kecewa.</p>
+      <div id="menuList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button class="btn primary" id="saveMenu" type="button">Simpan menu</button>
+    </div>
+    <div class="pane card" data-p="jam" hidden>
+      <h2 style="font-size:24px">Jam buka-tutup & tempat mangkal</h2>
+      <p class="muted">Di luar jam ini lapakmu tampil "tutup" dengan info kapan buka lagi. Saat kamu ON, posisi GPS yang dipakai.</p>
+      <div id="slots" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button class="btn small" id="addSlot" type="button" style="align-self:flex-start"><i data-ic="plus" data-size="16"></i>Tambah jadwal</button>
+      <button class="btn primary" id="saveJam" type="button">Simpan jadwal</button>
+    </div>
+    <div class="pane card" data-p="stat" hidden>
+      <h2 style="font-size:24px">Pembeli melihat lapakmu</h2>
+      <div class="bars" id="bars"></div>
+      <div class="pro"><span class="pill pro" style="align-self:flex-start">Pro Pedagang · Rp15.000/bulan</span><h3>Muncul paling atas di peta</h3>
+        <p style="opacity:.85">Pin berlencana Pro, posisi teratas di daftar, voucher untuk menarik pembeli, dan statistik lengkap.</p>
+        <button class="btn primary" id="proBtn" type="button" style="align-self:flex-start">Coba gratis 1 bulan</button></div>
+    </div>
+    <div class="pane card" data-p="profil" hidden>
+      <h2 style="font-size:24px">Profil lapak</h2>
+      <label class="field">Nama lapak<input id="pShop"></label>
+      <label class="field">Nama pemilik<input id="pOwner"></label>
+      <label class="field">Nomor HP / WhatsApp<input id="pPhone" inputmode="tel"></label>
+      <label class="field">Jenis lapak<select id="pCat"><option value="gerobak">Gerobak keliling</option><option value="pkl">PKL / kaki lima</option><option value="pasar">Pasar kaget</option></select></label>
+      <p class="muted" style="font-size:13px">Akun Google: <b id="pEmail"></b></p>
+      <button class="btn primary" id="saveProfil" type="button">Simpan profil</button>
+    </div>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/icons.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/fx.js"></script>
+<script src="../assets/js/seller.js"></script>
+</body>
+</html>
