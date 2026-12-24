@@ -90,7 +90,7 @@
       view.innerHTML = `<div class="head"><h1>Pengaturan</h1></div>
         <div class="box card"><h2 style="font-size:20px">Harga paket</h2><p>Pro Pedagang <b>${UI.rp(P.proSeller)}</b>/bulan · Sorot harian <b>${UI.rp(P.spotlightDay)}</b> · Pro Pembeli <b>${UI.rp(P.proBuyer)}</b>/bulan atau <b>${UI.rp(P.proBuyer3)}</b>/3 bulan.</p><p class="muted">Ubah di <code>assets/js/config.js</code> → <code>PRICES</code>.</p></div>
         <div class="box card"><h2 style="font-size:20px">Akses ruang tim</h2><p>Email admin: <b>${(AREAKU_CONFIG.ADMIN_EMAILS || []).map(UI.esc).join(", ")}</b></p><p class="muted">Ubah di <code>config.js</code> → <code>ADMIN_EMAILS</code>.</p></div>
-        <div class="box card"><h2 style="font-size:20px">Reset data demo</h2><p class="muted">Mengembalikan semua pedagang, pengguna, laporan, dan sponsor contoh.</p><button class="btn danger" data-act="reset" style="align-self:flex-start">Reset data demo</button></div>`;
+        <div class="box card"><h2 style="font-size:20px">Reset data contoh</h2><p class="muted">Mengembalikan semua pedagang, pengguna, laporan, dan sponsor contoh.</p><button class="btn danger" data-act="reset" style="align-self:flex-start">Reset data contoh</button></div>`;
     }
   };
 
@@ -112,7 +112,7 @@
     if (a === "rreject") Store.adminResolveReport(id, "ditolak");
     if (a === "stoggle") { const s = d.sponsors.find(x => x.id === id); Store.adminUpdateSponsor(id, { active: !s.active }); }
     if (a === "sdel") Store.adminDeleteSponsor(id);
-    if (a === "reset") { if (!confirm("Reset semua data demo?")) return; Store.resetDemo(); UI.toast("Data demo dikembalikan"); }
+    if (a === "reset") { if (!confirm("Kembalikan semua data contoh? Data yang kamu tambahkan akan hilang.")) return; Store.resetDemo(); UI.toast("Data contoh dikembalikan"); }
     go(current);
   };
   $("logout").onclick = () => { Store.logout(); location.href = "index.html"; };

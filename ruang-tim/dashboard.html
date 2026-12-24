@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Ruang tim · AREAKU</title>
-<link rel="icon" href="../assets/img/logo.svg">
+<link rel="icon" type="image/png" href="../assets/img/favicon.png"><link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png"><meta name="theme-color" content="#abe0c4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="../assets/css/style.css">
@@ -42,12 +42,12 @@
   .queue { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; }
   .table-wrap { overflow-x: auto; }
   form.inline { display: grid; grid-template-columns: 1.3fr 1fr .8fr 1.6fr auto; gap: 8px; align-items: end; }
-  @media (max-width: 1000px) { body { grid-template-columns: 1fr; } .side { position: static; height: auto; } .side nav { flex-direction: row; overflow-x: auto; } .kpis { grid-template-columns: 1fr 1fr; } .grid2, form.inline { grid-template-columns: 1fr; } }
+  @media (max-width: 1000px) { body { grid-template-columns: minmax(0, 1fr); align-content: start; } .side { position: static; height: auto; min-width: 0; padding: 14px; } .side nav { flex-direction: row; overflow-x: auto; margin-top: 10px; scrollbar-width: none; } .side nav button { white-space: nowrap; flex: none; } .side .bottom { flex-direction: row; margin-top: 8px; } .side .bottom > * { flex: 1; min-width: 0; } main { padding: 18px 14px; } .kpis { grid-template-columns: 1fr 1fr; } .grid2, form.inline { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <aside class="side">
-  <a class="brand" href="dashboard.html"><img src="../assets/img/logo.svg" alt=""><span><b>AREAKU</b><small>Panel admin</small></span></a>
+  <a class="brand" href="dashboard.html"><img src="../assets/img/logo.png" alt=""><span><b>AREAKU</b><small>Panel admin</small></span></a>
   <nav id="nav">
     <button type="button" data-v="ringkasan" aria-current="true"><i data-ic="chart" data-size="18"></i>Ringkasan</button>
     <button type="button" data-v="pedagang"><i data-ic="gerobak" data-size="18"></i>Pedagang <span class="badge" id="bPending">0</span></button>

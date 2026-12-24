@@ -2,7 +2,7 @@
 (function () {
   const P = {
     // jenis usaha
-    gerobak: '<path d="M3 9.5h13l-1.2 6H4.2z"/><path d="M2.5 9.5 4.5 5h10l2 4.5"/><path d="M6.5 5V3.5M12.5 5V3.5"/><path d="M16 11.5h3.5l1.5-2"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="13" cy="18.5" r="1.8"/>',
+    gerobak: '<path d="M5.2 3.5h11.6l1.7 3.5h-15z"/><path d="M3.5 7c0 1 .8 1.7 1.75 1.7S7 8 7 7c0 1 .8 1.7 1.75 1.7S10.5 8 10.5 7c0 1 .8 1.7 1.75 1.7S14 8 14 7c0 1 .8 1.7 1.75 1.7S17.5 8 17.5 7"/><path d="M5 8.7V12M16 8.7V12"/><circle cx="10.5" cy="10.3" r=".9"/><path d="M3.5 12h14v4.5h-14z"/><path d="M17.5 13.5H20l1.5-2"/><circle cx="7" cy="19" r="2"/><circle cx="14.5" cy="19.4" r="1.4"/>',
     pkl: '<path d="M3 8 5 4h14l2 4"/><path d="M3 8c0 1.4 1 2.2 2.25 2.2S7.5 9.4 7.5 8c0 1.4 1 2.2 2.25 2.2S12 9.4 12 8c0 1.4 1 2.2 2.25 2.2S16.5 9.4 16.5 8c0 1.4 1 2.2 2.25 2.2S21 9.4 21 8"/><path d="M5 10.2V20M19 10.2V20M3.5 20h17"/><path d="M8 15h8v5H8z"/>',
     pasar_kaget: '<path d="M2 10 5.5 5 9 10z"/><path d="M15 10l3.5-5L22 10z"/><path d="M8.5 9 12 4l3.5 5"/><path d="M3 10v9M8 10v9M16 10v9M21 10v9M2 19h20"/><path d="M10 14h4v5h-4z"/>',
     resto: '<path d="M3.5 12h17a8.5 7 0 0 1-17 0z"/><path d="M8 20h8"/><path d="M14 3.5 18 10M17.5 3 19.5 10"/><path d="M8.5 9.5c-.8-1 .8-2 0-3M11.5 9.5c-.8-1 .8-2 0-3"/>',
@@ -37,6 +37,11 @@
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>',
     music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+    youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10.2 9.3 4.6 2.7-4.6 2.7z"/>',
+    instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><path d="M17 7h.01"/>',
+    download: '<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4.5 16v2.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V16"/>',
+    smartphone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
     eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',

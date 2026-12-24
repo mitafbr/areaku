@@ -68,7 +68,7 @@
     },
     user() { const s = sess(); return s ? db.users.find(u => u.id === s.uid) || null : null; },
     setPhone(phone) { const u = this.user(); if (!u) return; u.phone = phone; const v = this.me(); if (v) v.phone = phone; save(db); },
-    logout() { localStorage.removeItem(SESSION); },
+    logout() { localStorage.removeItem(SESSION); try { if (window.flutter_inappwebview) window.flutter_inappwebview.callHandler("googleSignOut"); } catch (e) {} },
     isAdminEmail: (e) => (C.ADMIN_EMAILS || []).map(x => x.toLowerCase()).includes(String(e).toLowerCase()),
     isAdmin() { const s = sess(), u = this.user(); return !!(s && s.role === "admin" && u && this.isAdminEmail(u.email)); },
     // ---------- pembeli
@@ -213,9 +213,9 @@
     },
     pinHTML(v, big) {
       const c = !v.open ? "closed" : UI.CAT[v.category].cls;
-      return `<div class="pin ${c}${big ? " big" : ""}${v.pro && v.open ? " pro" : ""}${v.open ? " live" : ""}"><span>${ICON(UI.CAT[v.category].ic, big ? 26 : 20)}</span></div>`;
+      return `<div class="pin ${c}${big ? " is-big" : ""}${v.pro && v.open ? " is-pro" : ""}${v.open ? " is-live" : ""}"><svg class="pin-shape" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50.5C20 50.5 37 34.6 37 20.5A17 17 0 0 0 3 20.5C3 34.6 20 50.5 20 50.5Z"/><circle cx="20" cy="20.5" r="12.5"/></svg><span class="pin-ic">${ICON(UI.CAT[v.category].ic, big ? 22 : 18)}</span></div>`;
     },
-    pinIcon(v, big) { const s = big ? 52 : 42; return L.divIcon({ className: "", iconSize: [s, s * 1.2], iconAnchor: [s / 2, s * 1.2], html: UI.pinHTML(v, big) }); }
+    pinIcon(v, big) { const w = big ? 50 : 40, h = Math.round(w * 1.3); return L.divIcon({ className: "", iconSize: [w, h], iconAnchor: [w / 2, h - 1], html: UI.pinHTML(v, big) }); }
   };
   UI.LAYERS = Object.fromEntries(Object.entries(UI.TILES).map(([k, t]) => [k, { label: t.label }]));
   window.Store = Store;

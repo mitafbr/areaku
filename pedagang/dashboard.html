@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beranda Pedagang · AREAKU</title>
-<link rel="icon" href="../assets/img/logo.svg">
+<link rel="icon" type="image/png" href="../assets/img/favicon.png"><link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png"><meta name="theme-color" content="#abe0c4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="../assets/css/style.css">
@@ -28,6 +28,7 @@
   .live-row .pill { background: rgba(255,255,255,.2); color: #fff; }
   .status .btn { color: var(--ink); }
   .status:not(.on) .live-row .pill { background: var(--bg); color: var(--muted); }
+  .wrap > * { min-width: 0; }
   .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 16px; }
   .stat { padding: 14px; border-radius: 20px; } .stat b { font: 800 26px var(--display); display: block; } .stat small { font-weight: 600; color: var(--muted); }
   .tabs { display: flex; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 5px; margin-bottom: 16px; overflow-x: auto; }
@@ -48,12 +49,12 @@
   .bars div.top i { background: var(--salmon); }
   .pro { background: var(--ink); color: #fff; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 10px; } .pro h3 { font-size: 22px; color: var(--mint); }
   .banner { padding: 14px 16px; border-radius: 18px; background: #fbefd9; color: #7a5410; font-weight: 600; font-size: 14px; }
-  @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; padding: 16px; } .menu-row { grid-template-columns: 1fr 100px auto; } .menu-row .del { grid-column: 3; } .top { padding: 10px 14px; } .top .label { display: none; } }
+  @media (max-width: 960px) { .wrap { grid-template-columns: minmax(0, 1fr); padding: 16px; } .menu-row { grid-template-columns: 1fr 100px auto; } .menu-row .del { grid-column: 3; } .top { padding: 10px 14px; } .top .label { display: none; } }
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt=""><span><b>AREAKU</b><small>Beranda pedagang</small></span></a>
+  <a class="brand" href="../index.html"><img src="../assets/img/logo.png" alt=""><span><b>AREAKU</b><small>Beranda pedagang</small></span></a>
   <div style="display:flex;gap:8px"><a class="btn small" href="../index.html" target="_blank"><i data-ic="globe" data-size="16"></i><span class="label">Lihat peta pembeli</span></a><button class="btn small" id="logout" type="button"><i data-ic="logout" data-size="16"></i><span class="label">Keluar</span></button></div>
 </header>
 <main class="wrap">
@@ -64,8 +65,8 @@
       <div class="toggle"><button class="big-sw" id="power" role="switch" aria-checked="false" aria-label="Lapak ON atau OFF"><i data-ic="power" data-size="26"></i></button>
         <span><b id="powerTxt">Lapak OFF</b><small id="statusTxt">Geser ke ON saat mulai jualan.</small></span></div>
       <div id="mini" hidden></div>
-      <div class="live-row" id="liveRow" hidden><span class="pill" id="lastSeen">-</span><span class="pill" id="trip">0 m keliling</span>
-        <button class="btn small" id="simBtn" type="button" style="margin-left:auto"><i data-ic="route" data-size="16"></i>Simulasi keliling</button></div>
+      <div class="live-row" id="liveRow" hidden><span class="pill" id="lastSeen">Menunggu sinyal GPS…</span><span class="pill" id="trip">0 m keliling</span>
+        <button class="btn small" id="simBtn" type="button" style="margin-left:auto" hidden><i data-ic="route" data-size="16"></i>Simulasi keliling</button></div>
     </div>
     <div class="stats">
       <div class="stat card"><b id="sViews">0</b><small>dilihat hari ini</small></div>

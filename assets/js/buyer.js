@@ -28,6 +28,12 @@
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
   const basePad = () => wide() ? { top: 90, bottom: 10, left: $("panel").classList.contains("min") ? 0 : 400, right: 70 } : { top: 130, bottom: innerHeight * .4, left: 0, right: 0 };
   map.setPadding(basePad()); addEventListener("resize", () => map.setPadding(basePad()));
+  // kamera yang memperlihatkan seluruh lingkaran radius (semua "tempat di sekitarmu" terlihat)
+  const radiusCam = () => {
+    const [la, ln] = st.pos, dLa = st.radius / 111.32, dLn = st.radius / (111.32 * Math.cos(la * Math.PI / 180));
+    const c = map.cameraForBounds([[ln - dLn, la - dLa], [ln + dLn, la + dLa]], { padding: 24 });
+    return { center: LL(la, ln), zoom: Math.min(17, Math.max(13, c && c.zoom ? c.zoom : 16)) };
+  };
   const pad = () => Object.assign(basePad(), wide() && st.sel ? { right: 470 } : {});
 
   // radius & rute
@@ -47,7 +53,7 @@
     map.addLayer({ id: "route-case", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#fff", "line-width": 10 } });
     map.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#2f6fe0", "line-width": 6 } });
     hideSplash(); render();
-    if (!reduce) setTimeout(() => { FX.whoosh(); map.flyTo({ center: LL(...st.pos), zoom: 16, duration: 3600, essential: true }); }, 400);
+    if (!reduce) setTimeout(() => { FX.whoosh(); map.flyTo(Object.assign(radiusCam(), { duration: 3600, essential: true })); }, 400);
     try { if (!localStorage.getItem("areaku_tips")) setTimeout(() => $("tips").hidden = false, 4200); } catch (e) {}
   });
   const tipsDone = () => { if ($("tips").hidden) return; $("tips").hidden = true; try { localStorage.setItem("areaku_tips", "1"); } catch (e) {} };
@@ -57,8 +63,8 @@
   let markerHit = 0;
   const MK = new Map();
   const el = (cls, html) => { const d = document.createElement("div"); d.className = cls; if (html) d.innerHTML = html; return d; };
-  const radar = new maplibregl.Marker({ element: el("radar"), opacityWhenCovered: "0" }).setLngLat(LL(...st.pos)).addTo(map);
-  const me = new maplibregl.Marker({ element: el("me-dot"), opacityWhenCovered: "0" }).setLngLat(LL(...st.pos)).addTo(map);
+  const radar = new maplibregl.Marker({ element: el("mk-wrap", '<div class="radar"></div>'), opacityWhenCovered: "0" }).setLngLat(LL(...st.pos)).addTo(map);
+  const me = new maplibregl.Marker({ element: el("mk-wrap", '<div class="me-dot"></div>'), opacityWhenCovered: "0" }).setLngLat(LL(...st.pos)).addTo(map);
   function glide(m, to) {
     const from = m.getLngLat(); if (Math.abs(from.lng - to[0]) + Math.abs(from.lat - to[1]) < 1e-7) return;
     if (reduce || Math.abs(from.lng - to[0]) + Math.abs(from.lat - to[1]) > .05) return m.setLngLat(to);
@@ -66,7 +72,7 @@
     const step = (t) => { const k = Math.min(1, (t - t0) / d), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; m.setLngLat([from.lng + (to[0] - from.lng) * e, from.lat + (to[1] - from.lat) * e]); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
-  function upsert(id, html, pos, z) {
+  function upsert(id, html, pos, z, off) {
     let m = MK.get(id);
     if (!m) {
       const e = el("mk"); e.addEventListener("click", (ev) => { ev.stopPropagation(); markerHit = Date.now(); FX.pop(); select(id, false); });
@@ -74,6 +80,7 @@
     } else glide(m.mk, pos);
     if (m.html !== html) { m.mk.getElement().innerHTML = html; m.html = html; }
     m.mk.getElement().style.zIndex = z; m.seen = true;
+    const o = off || [0, 0]; if (!m.off || m.off[0] !== o[0] || m.off[1] !== o[1]) { m.mk.setOffset(o); m.off = o; }
   }
   const placeHTML = (p, big) => `<div class="ppin ${UI.PLACE[p.type].grp}${big ? " big" : ""}${UI.ohOpen(p.oh) === false ? " shut" : ""}">${ICON(UI.PLACE[p.type].ic, 17)}</div>`;
 
@@ -133,7 +140,10 @@
       `<li class="empty">${st.q ? `Tidak ada yang cocok dengan “${UI.esc(st.q)}”.<br>Tekan <b>Enter</b> untuk mencarinya sebagai tempat.` : "Belum ada tempat yang cocok di sekitar sini.<br>Perbesar radius atau ganti kategori."}</li>`;
     MK.forEach(m => m.seen = false);
     if (map.getZoom() >= 12) ps.forEach(p => upsert(p.id, placeHTML(p, st.sel === p.id), LL(p.lat, p.lng), st.sel === p.id ? 4 : 1));
-    vs.forEach(v => { upsert(v.id, UI.pinHTML(v, st.sel === v.id), LL(v.lat, v.lng), st.sel === v.id ? 6 : 3); if (v.open && C.DEMO_ROAM && C.DEMO_ROAM.includes(v.id)) roamStart(v); });
+    // gerobak yang mangkal di titik yang sama: dijajarkan sedikit supaya pinnya tidak bertumpuk
+    const groups = []; vs.forEach(v => { const g = groups.find(g => Math.abs(g.lat - v.lat) < 0.0003 && Math.abs(g.lng - v.lng) < 0.0003); if (g) g.ids.push(v.id); else groups.push({ lat: +v.lat, lng: +v.lng, ids: [v.id] }); });
+    const offOf = (v) => { const g = groups.find(g => g.ids.includes(v.id)); if (g.ids.length < 2) return [0, 0]; const i = g.ids.indexOf(v.id); return [Math.round((i - (g.ids.length - 1) / 2) * 44), 0]; };
+    vs.forEach(v => { upsert(v.id, UI.pinHTML(v, st.sel === v.id), LL(v.lat, v.lng), st.sel === v.id ? 6 : 3, offOf(v)); if (v.open && C.DEMO_ROAM && C.DEMO_ROAM.includes(v.id)) roamStart(v); });
     MK.forEach((m, id) => { if (!m.seen) { m.mk.remove(); MK.delete(id); } });
     me.setLngLat(LL(...st.pos)); radar.setLngLat(LL(...st.pos)); setData("radius", circle(...st.pos, st.radius));
     // kabar: gerobak yang baru saja buka
@@ -158,11 +168,11 @@
 
   function detail() {
     const id = st.sel, box = $("detail"), x = item(id);
-    if (!x) { box.hidden = true; return; }
+    if (!x) { box.hidden = true; document.body.classList.remove("has-detail"); return; }
     const p = id[0] === "v" ? posOf(x) : [x.lat, x.lng];
     const km = Store.distanceKm(st.pos, p), walk = Math.max(1, Math.round(km * 1000 / 75));
     const gm = `<div class="acts"><a class="btn small" style="flex:1" href="${UI.gmapsDir(st.pos, p[0], p[1])}" target="_blank" rel="noopener">${ICON("route", 16)}Rute di Google Maps</a><a class="btn small" href="${UI.streetView(p[0], p[1])}" target="_blank" rel="noopener">${ICON("eye", 16)}Street View</a></div>`;
-    box.hidden = false;
+    box.hidden = false; document.body.classList.add("has-detail");
     if (id[0] === "p") {
       const P = UI.PLACE[x.type], open = UI.ohOpen(x.oh);
       box.innerHTML = `
@@ -195,7 +205,7 @@
       $("dFav").onclick = () => Auth.need("Masuk dulu untuk menyimpan pedagang favorit.", () => { const r = Store.toggleFavorite(x.id); if (!r.ok) { UI.toast(r.msg); $("dlgPro").showModal(); return; } FX.pop(); UI.toast(r.fav ? "Disimpan ke favorit" : "Dihapus dari favorit", "heart"); detail(); });
       $("dReport").onclick = () => Auth.need("Masuk dulu untuk melaporkan lapak.", () => { $("repTxt").value = "Lokasi tidak sesuai di peta"; $("dlgRep").dataset.id = x.id; $("dlgRep").showModal(); });
     }
-    $("dClose").onclick = () => { FX.click(); st.sel = null; box.hidden = true; clearRoute(); render(); };
+    $("dClose").onclick = () => { FX.click(); closeDetail(); };
     $("dRoute").onclick = () => route(x, p);
   }
   $("repSend").onclick = () => { const t = $("repTxt").value.trim(); if (t) { Store.report($("dlgRep").dataset.id, t); UI.toast("Terima kasih, laporan dikirim ke admin", "check"); } $("dlgRep").close(); };
@@ -212,6 +222,7 @@
     card.innerHTML = `${ICON("walk", 26)}<span><b>${Math.max(1, Math.round(dur / 60))} menit</b><br><small style="color:var(--mint)">${UI.km(dist / 1000)} ke ${UI.esc(x.name)}</small></span><a class="btn small" href="${UI.gmapsDir(st.pos, p[0], p[1])}" target="_blank" rel="noopener">Google Maps</a><button class="btn small" id="endRoute" type="button">Akhiri</button>`;
     $("endRoute").onclick = clearRoute;
   }
+  function closeDetail() { st.sel = null; $("detail").hidden = true; document.body.classList.remove("has-detail"); clearRoute(); render(); }
   function clearRoute() { setData("route", { type: "FeatureCollection", features: [] }); $("routeCard").hidden = true; }
 
   // ---------- tombol peta
@@ -231,7 +242,7 @@
   $("btnLayer").onclick = () => { FX.click(); lm.hidden = !lm.hidden; markLayer(); };
   markLayer();
   $("btnGlobe").onclick = () => { if (pop) pop.remove(); FX.whoosh(); map.flyTo({ center: map.getCenter(), zoom: 1.3, pitch: 0, bearing: 0, duration: reduce ? 0 : 2200 }); };
-  $("btnHome").onclick = () => { FX.whoosh(); map.flyTo({ center: LL(...st.pos), zoom: 16, pitch: 0, duration: reduce ? 0 : 2400 }); };
+  $("btnHome").onclick = () => { FX.whoosh(); map.flyTo(Object.assign(radiusCam(), { pitch: 0, bearing: 0, duration: reduce ? 0 : 2400 })); };
   const ab = $("btnArea");
   ab.onclick = () => Auth.need("Masuk dulu untuk mencari toko di area lain.", async () => {
     const b = map.getBounds(); ab.disabled = true;
@@ -242,7 +253,7 @@
   });
 
   // ---------- panel
-  const setPanel = (min) => { $("panel").classList.toggle("min", min); $("panelOpen").hidden = !min; map.setPadding(basePad()); };
+  const setPanel = (min) => { $("panel").classList.toggle("min", min); document.body.classList.toggle("panel-min", min); $("panelOpen").hidden = !min; map.setPadding(basePad()); };
   $("panelMin").onclick = () => { FX.click(); setPanel(true); };
   $("panelOpen").onclick = () => { FX.click(); setPanel(false); };
   $("count").onclick = () => { if (!wide()) $("panel").classList.toggle("full"); };
@@ -254,7 +265,7 @@
   $("q").addEventListener("focus", () => { if (!Store.user()) { $("q").blur(); Auth.need("Masuk dulu untuk mencari jajanan & tempat.", () => { lockUI(); acct(); $("q").focus(); }); } });
   $("q").oninput = (e) => { st.q = e.target.value.trim().toLowerCase(); render(); suggest(); };
   $("q").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); placeSearch(e.target.value.trim()); } if (e.key === "Escape") hideSug(); };
-  document.addEventListener("click", (e) => { if (!e.target.closest(".search")) hideSug(); if (!e.target.closest(".wrapnav")) { $("soundMenu").hidden = true; const m = document.querySelector("#acct .pop-menu"); if (m) m.hidden = true; } });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".search")) hideSug(); if (!e.target.closest("#layerMenu, #btnLayer")) $("layerMenu").hidden = true; if (!e.target.closest(".wrapnav")) { $("soundMenu").hidden = true; const m = document.querySelector("#acct .pop-menu"); if (m) m.hidden = true; } });
   function suggest() {
     const raw = $("q").value.trim(); if (!raw) return hideSug();
     const hits = vendors().concat(placesAll()).sort((a, b) => a.km - b.km).slice(0, 5);
@@ -278,7 +289,7 @@
   }
   function goPlace(lat, lng, name, z) {
     if (placeMarker) placeMarker.remove();
-    placeMarker = new maplibregl.Marker({ element: el("place-pin"), anchor: "bottom", opacityWhenCovered: "0" }).setLngLat(LL(lat, lng)).addTo(map);
+    placeMarker = new maplibregl.Marker({ element: el("mk-wrap", '<div class="place-pin"></div>'), anchor: "bottom", opacityWhenCovered: "0" }).setLngLat(LL(lat, lng)).addTo(map);
     $("q").value = ""; st.q = ""; render(); FX.whoosh();
     map.once("moveend", () => placePopup({ lat, lng }, name));
     map.flyTo({ center: LL(lat, lng), zoom: +z || 17, duration: reduce ? 0 : 1600, padding: pad() });
@@ -286,7 +297,19 @@
 
   // ---------- klik di mana saja → info tempat asli
   let pop = null;
-  map.on("click", (e) => { if (Date.now() - markerHit < 400) return; hideSug(); placePopup(e.lngLat); });
+  map.on("click", (e) => {
+    if (Date.now() - markerHit < 400) return; hideSug(); $("layerMenu").hidden = true;
+    if (st.sel) { closeDetail(); return; } // ketuk peta = tutup kartu dulu, ketuk lagi = info alamat
+    placePopup(e.lngLat);
+  });
+  // tombol Esc: tutup yang paling atas dulu (menu, popup alamat, kartu detail)
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+    if (!$("layerMenu").hidden) { $("layerMenu").hidden = true; return; }
+    if (!$("soundMenu").hidden) { $("soundMenu").hidden = true; return; }
+    if (pop && pop.isOpen()) { pop.remove(); return; }
+    if (st.sel) closeDetail();
+  });
   async function placePopup(ll, known) {
     const lat = (+ll.lat).toFixed(6), lng = (+ll.lng).toFixed(6);
     const html = (title, addr) => `<div class="pp"><b>${UI.esc(title)}</b><small>${UI.esc(addr)}</small><small>${lat}, ${lng}</small>
@@ -295,6 +318,7 @@
     const wire = () => { const b = pop.getElement() && pop.getElement().querySelector(".pp-here"); if (b) b.onclick = () => { st.pos = [+lat, +lng]; pop.remove(); FX.pop(); UI.toast("Lokasimu dipindah ke titik ini", "locate"); render(); }; };
     if (pop) pop.remove();
     pop = new maplibregl.Popup({ maxWidth: "290px", className: "areaku-pop", offset: 14 }).setLngLat(LL(+lat, +lng)).setHTML(html(known ? known.split(",")[0] : "Memuat nama tempat…", known || "")).addTo(map); wire();
+    document.body.classList.add("pop-open"); { const me = pop; pop.on("close", () => { if (me === pop || !pop || !pop.isOpen()) document.body.classList.remove("pop-open"); }); }
     if (known) return; const mine = pop;
     try { const r = await UI.reverse(lat, lng), a = r.address || {};
       const title = r.name || a.road || a.neighbourhood || a.village || a.city || a.country || "Titik di peta"; if (mine !== pop) return;
@@ -319,6 +343,8 @@
   $("swMusic").onclick = () => { FX.setMusic(!FX.music); soundIcon(); };
   soundIcon();
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest("dialog").close());
+  $("btnApp").onclick = () => { FX.pop(); About.open(""); };
+  $("dlApk").href = C.APK_URL; $("dlApk").addEventListener("click", () => UI.toast("Mengunduh AREAKU.apk… buka file-nya setelah selesai", "download"));
   $("btnPro").onclick = () => Auth.need("Masuk dulu untuk mencoba Pro Pembeli.", () => { acct(); $("dlgPro").showModal(); });
   $("btnProGo").onclick = () => { Store.setBuyerPro(true); $("dlgPro").close(); FX.chime(); UI.toast("Pro Pembeli aktif · gratis 7 hari", "crown"); acct(); render(); };
   $("btnFav").onclick = () => Auth.need("Masuk dulu untuk melihat favoritmu.", () => {

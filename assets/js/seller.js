@@ -57,6 +57,7 @@
   };
   // demo di laptop: jalankan gerobak mengikuti jalan sungguhan
   function stopSim() { if (sim) { clearInterval(sim); sim = null; $("simBtn").innerHTML = ICON("route", 16) + "Simulasi keliling"; } }
+  if (/[?&]tes=1/.test(location.search)) $("simBtn").hidden = false; // tombol simulasi hanya untuk uji coba: dashboard.html?tes=1
   $("simBtn").onclick = async () => {
     if (sim) return stopSim();
     const from = [v.lat, v.lng], to = [v.lat + .0028, v.lng - .0024];
