@@ -35,13 +35,13 @@
         ${apk(base)}
         <p class="about-sub">Kontak & media sosial</p>
         <div class="contacts">${links()}</div>
-        <p class="muted" style="font-size:12px;margin-top:12px">AREAKU · Radar usaha lokal di sekitarku · Semarang</p>`;
+        <p class="muted legal" style="font-size:12px;margin-top:12px">AREAKU · Semarang · <a href="${base}privasi.html">Kebijakan Privasi</a> · <a href="${base}ketentuan.html">Ketentuan Layanan</a></p>`;
       dlg.querySelector(".x").onclick = () => dlg.close();
       if (window.paintIcons) paintIcons(dlg);
       if (!dlg.open) dlg.showModal();
     },
     footer(el, base) {
-      el.innerHTML = `<div class="about-foot glass">${apk(base)}<div class="contacts row">${links()}</div></div>`;
+      el.innerHTML = `<div class="about-foot glass">${apk(base)}<div class="contacts row">${links()}</div><p class="muted legal" style="font-size:12px">© 2026 Tim AREAKU · <a href="${base}privasi.html">Kebijakan Privasi</a> · <a href="${base}ketentuan.html">Ketentuan Layanan</a></p></div>`;
       if (window.paintIcons) paintIcons(el);
     }
   };
