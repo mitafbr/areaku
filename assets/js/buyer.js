@@ -26,7 +26,7 @@
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
-  const basePad = () => wide() ? { top: 90, bottom: 10, left: $("panel").classList.contains("min") ? 0 : 400, right: 70 } : { top: 130, bottom: innerHeight * .4, left: 0, right: 0 };
+  const basePad = () => wide() ? { top: 90, bottom: 10, left: $("panel").classList.contains("min") ? 0 : 400, right: 70 } : { top: 84, bottom: 164, left: 0, right: 0 };
   map.setPadding(basePad()); addEventListener("resize", () => map.setPadding(basePad()));
   // kamera yang memperlihatkan seluruh lingkaran radius (semua "tempat di sekitarmu" terlihat)
   const radiusCam = () => {
@@ -162,7 +162,7 @@
     if (id[0] === "v") Store.addView(id);
     const p = id[0] === "v" ? posOf(x) : [x.lat, x.lng];
     if (fly) map.flyTo({ center: LL(...p), zoom: Math.max(map.getZoom(), 17), duration: reduce ? 0 : 900, padding: pad() });
-    if (!wide()) $("panel").classList.remove("full");
+    if (!wide()) setSheet(false);
     render();
   }
 
@@ -256,7 +256,26 @@
   const setPanel = (min) => { $("panel").classList.toggle("min", min); document.body.classList.toggle("panel-min", min); $("panelOpen").hidden = !min; map.setPadding(basePad()); };
   $("panelMin").onclick = () => { FX.click(); setPanel(true); };
   $("panelOpen").onclick = () => { FX.click(); setPanel(false); };
-  $("count").onclick = () => { if (!wide()) $("panel").classList.toggle("full"); };
+  // ---------- HP: panel daftar sebagai bottom sheet (ketuk / tarik pegangan)
+  function setSheet(open) { if (wide()) return; $("panel").classList.toggle("open", open); document.body.classList.toggle("sheet-open", open); if (!open) $("list").scrollTop = 0; }
+  const sheetOpen = () => $("panel").classList.contains("open");
+  $("sheetHandle").onclick = () => { FX.click(); setSheet(!sheetOpen()); };
+  $("count").onclick = () => { if (!wide()) setSheet(!sheetOpen()); };
+  (() => { // tarik ke atas = buka, tarik ke bawah = tutup
+    let y0 = null; const zone = $("panel");
+    zone.addEventListener("pointerdown", (e) => { if (wide() || e.target.closest(".chips, input, .switch, .list")) return; y0 = e.clientY; });
+    zone.addEventListener("pointerup", (e) => { if (y0 === null) return; const dy = e.clientY - y0; y0 = null; if (dy < -36) setSheet(true); else if (dy > 36) setSheet(false); });
+    zone.addEventListener("pointercancel", () => { y0 = null; });
+    // daftar sudah di paling atas lalu ditarik ke bawah = tutup
+    let ly = null; $("list").addEventListener("touchstart", (e) => { ly = $("list").scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    $("list").addEventListener("touchend", (e) => { if (ly !== null && e.changedTouches[0].clientY - ly > 70) setSheet(false); ly = null; }, { passive: true });
+    // kartu detail: tarik ke bawah untuk menutup
+    let dy0 = null; const d = $("detail");
+    d.addEventListener("touchstart", (e) => { dy0 = d.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    d.addEventListener("touchend", (e) => { if (dy0 !== null && e.changedTouches[0].clientY - dy0 > 80 && st.sel) closeDetail(); dy0 = null; }, { passive: true });
+  })();
+  addEventListener("resize", () => { if (wide()) { $("panel").classList.remove("open"); document.body.classList.remove("sheet-open"); } });
+  if (!wide()) $("q").placeholder = "Cari jajanan…";
 
   // ---------- cari (wajib masuk)
   const sug = $("sug"); let placeMarker = null;
@@ -327,6 +346,39 @@
   }
 
   // ---------- akun, suara, favorit, Pro
+  // ---------- HP: menu ☰ (akun, favorit, Pro, APK, kontak, pedagang, suara)
+  function openMenu() {
+    const u = Store.user(), inApp = document.documentElement.classList.contains("in-app");
+    const it = (id, ic, t, sub, cls = "") => `<button class="mm-item ${cls}" type="button" data-act="${id}"><span class="mi">${ICON(ic, 20)}</span><span class="grow">${t}${sub ? `<small>${sub}</small>` : ""}</span></button>`;
+    $("mobSheet").innerHTML = (u
+      ? `<div class="mm-acc"><span class="av">${UI.esc(u.name[0].toUpperCase())}</span><span class="grow" style="flex:1;min-width:0"><b>${UI.esc(u.name)}</b><small>${UI.esc(u.email)}${u.pro ? " · Pro Pembeli" : ""}</small></span><button class="btn small" type="button" data-act="out">${ICON("logout", 16)}Keluar</button></div>`
+      : it("in", "user", "Masuk dengan Google", "Untuk cari jajanan & simpan favorit", "pink"))
+      + it("fav", "heart", "Pedagang favorit")
+      + it("pro", "crown", "Pro Pembeli", "Rp5.000/bulan · coba gratis 7 hari")
+      + (inApp ? "" : `<a class="mm-item" href="${UI.esc(C.APK_URL)}" download data-act="apk"><span class="mi" style="background:var(--salmon);color:#fff">${ICON("download", 20)}</span><span class="grow">Download APK Android<small>Pasang AREAKU di HP</small></span></a>`)
+      + it("kontak", "mail", "Kontak & media sosial", "Email, YouTube, Instagram")
+      + `<a class="mm-item" href="pedagang/index.html"><span class="mi">${ICON("gerobak", 20)}</span><span class="grow">Untuk pedagang<small>Daftarkan lapakmu, gratis</small></span></a>`
+      + `<div class="mm-item" style="cursor:default"><span class="mi">${ICON("sound", 20)}</span><span class="grow">Efek suara</span><button class="switch" type="button" role="switch" data-act="snd" aria-checked="${FX.sound}" aria-label="Efek suara"></button></div>`
+      + `<div class="mm-item" style="cursor:default"><span class="mi">${ICON("music", 20)}</span><span class="grow">Musik santai</span><button class="switch" type="button" role="switch" data-act="mus" aria-checked="${FX.music}" aria-label="Musik santai"></button></div>`;
+    $("mobMenu").hidden = false;
+  }
+  const closeMenu = () => { $("mobMenu").hidden = true; };
+  $("btnMenu").onclick = () => { FX.click(); openMenu(); };
+  $("mobMenu").onclick = (e) => {
+    if (e.target === $("mobMenu")) return closeMenu();
+    const b = e.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+    if (a === "snd") { FX.setSound(!FX.sound); b.setAttribute("aria-checked", FX.sound); soundIcon(); return; }
+    if (a === "mus") { FX.setMusic(!FX.music); b.setAttribute("aria-checked", FX.music); soundIcon(); return; }
+    if (a === "apk") { closeMenu(); UI.toast("Mengunduh AREAKU.apk… buka file-nya setelah selesai", "download"); return; }
+    closeMenu();
+    if (a === "in") Auth.open({ role: "buyer", onDone: () => { acct(); lockUI(); render(); } });
+    if (a === "out") { Store.logout(); UI.toast("Kamu sudah keluar"); acct(); lockUI(); $("q").value = ""; st.q = ""; render(); }
+    if (a === "fav") $("btnFav").click();
+    if (a === "pro") $("btnPro").click();
+    if (a === "kontak") $("btnApp").click();
+  };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("mobMenu").hidden) closeMenu(); });
+
   function acct() {
     const u = Store.user(), box = $("acct");
     if (!u) { box.innerHTML = `<button class="btn small dark" id="btnIn" type="button">${ICON("user", 18)}<span class="label">Masuk</span></button>`; $("btnIn").onclick = () => Auth.open({ role: "buyer", onDone: () => { acct(); lockUI(); render(); } }); return; }
