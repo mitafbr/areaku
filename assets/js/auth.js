@@ -15,7 +15,13 @@
     admin: [{ email: (C.ADMIN_EMAILS || [])[0] || "admin@areaku.id", name: "Admin AREAKU" }]
   };
   const TITLE = { buyer: "Masuk untuk mulai jajan", seller: "Masuk sebagai pedagang", admin: "Masuk" };
-  let dlg, opts, demoPick = false;
+  let dlg, opts, demoPick = false, gisReady = false, onGoogle = null, gisLoad = null;
+  // muat skrip Google sekali saja, walau jendela masuk dibuka berkali-kali
+  const loadGis = () => gisLoad || (gisLoad = new Promise((ok, no) => {
+    if (window.google && google.accounts && google.accounts.id) return ok();
+    const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = () => ok(); s.onerror = () => { gisLoad = null; no(); }; document.head.appendChild(s);
+  }));
 
   function ui() {
     if (dlg) return dlg;
@@ -48,11 +54,15 @@
         } catch (e) { b.disabled = false; err.textContent = "Login Google gagal. Coba lagi."; }
       };
     } else if (real) {
+      const box = dlg.querySelector("#gsiBtn");
       const go = () => {
-        google.accounts.id.initialize({ client_id: C.GOOGLE_CLIENT_ID, callback: (r) => { const p = decodeJwt(r.credential); done({ email: p.email, name: p.name, picture: p.picture }); } });
-        google.accounts.id.renderButton(dlg.querySelector("#gsiBtn"), { theme: "outline", size: "large", shape: "pill", text: "continue_with", locale: "id", width: 300 });
+        if (!dlg.contains(box)) return; // jendela sudah diganti, jangan gambar di tempat lama
+        if (!gisReady) { google.accounts.id.initialize({ client_id: C.GOOGLE_CLIENT_ID, callback: (r) => { const p = decodeJwt(r.credential); if (onGoogle) onGoogle({ email: p.email, name: p.name, picture: p.picture }); } }); gisReady = true; }
+        onGoogle = done;
+        box.innerHTML = ""; // pastikan hanya ada satu tombol Google
+        google.accounts.id.renderButton(box, { theme: "outline", size: "large", shape: "pill", text: "continue_with", locale: "id", width: 300 });
       };
-      if (window.google && google.accounts) go(); else { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = go; s.onerror = () => { dlg.querySelector("#aErr").textContent = "Tombol Google gagal dimuat. Cek koneksi internet lalu coba lagi."; }; document.head.appendChild(s); }
+      loadGis().then(go, () => { dlg.querySelector("#aErr").textContent = "Tombol Google gagal dimuat. Cek koneksi internet lalu coba lagi."; });
     } else {
       dlg.querySelectorAll(".acct").forEach(b => b.onclick = () => done({ email: b.dataset.email, name: b.dataset.name }));
       dlg.querySelector("#gForm").onsubmit = (e) => { e.preventDefault(); const em = dlg.querySelector("#gEmail").value.trim(); done({ email: em, name: em.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, c => c.toUpperCase()) }); };

@@ -40,6 +40,11 @@ jobs:
           flutter --version
           flutter create --org id --project-name areaku --platforms android .
           flutter pub get
+          # beberapa plugin lama masih memakai proguard-android.txt yang ditolak Android Gradle Plugin baru
+          PC="${PUB_CACHE:-$HOME/.pub-cache}"
+          grep -rl "proguard-android.txt" "$PC/hosted" --include=build.gradle --include=build.gradle.kts 2>/dev/null | while read -r f; do
+            echo "Perbaiki: $f"; sed -i 's/proguard-android\.txt/proguard-android-optimize.txt/g' "$f"
+          done
           dart run flutter_launcher_icons
           dart run flutter_native_splash:create
 
