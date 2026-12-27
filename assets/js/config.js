@@ -32,7 +32,7 @@ window.AREAKU_CONFIG = {
   // Kontak & media sosial (tampil di menu "Aplikasi & kontak" dan halaman pedagang)
   CONTACT: {
     email: "4Areaku@gmail.com",
-    youtube: { name: "Areaku", url: "https://www.youtube.com/@Areaku" },
+    youtube: { name: "Areaku", url: "https://www.youtube.com/@areaku-22" },
     instagram: { name: "@4reaku", url: "https://www.instagram.com/4reaku/" }
   },
 

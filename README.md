@@ -121,7 +121,7 @@ Dikembangkan oleh mahasiswa Teknik Informatika, Universitas Dian Nuswantoro, Sem
 ## Kontak
 
 - Email: [4Areaku@gmail.com](mailto:4Areaku@gmail.com)
-- YouTube: [Areaku](https://www.youtube.com/@Areaku)
+- YouTube: [Areaku](https://www.youtube.com/@areaku-22)
 - Instagram: [@4reaku](https://www.instagram.com/4reaku/)
 
 ## Sumber data & atribusi
