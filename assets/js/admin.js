@@ -89,7 +89,7 @@
       const P = AREAKU_CONFIG.PRICES;
       view.innerHTML = `<div class="head"><h1>Pengaturan</h1></div>
         <div class="box card"><h2 style="font-size:20px">Harga paket</h2><p>Pro Pedagang <b>${UI.rp(P.proSeller)}</b>/bulan · Sorot harian <b>${UI.rp(P.spotlightDay)}</b> · Pro Pembeli <b>${UI.rp(P.proBuyer)}</b>/bulan atau <b>${UI.rp(P.proBuyer3)}</b>/3 bulan.</p><p class="muted">Ubah di <code>assets/js/config.js</code> → <code>PRICES</code>.</p></div>
-        <div class="box card"><h2 style="font-size:20px">Akses ruang tim</h2><p>Email admin: <b>${(AREAKU_CONFIG.ADMIN_EMAILS || []).map(UI.esc).join(", ")}</b></p><p class="muted">Ubah di <code>config.js</code> → <code>ADMIN_EMAILS</code>.</p></div>
+        <div class="box card"><h2 style="font-size:20px">Akses ruang tim</h2><p>Jumlah akun tim terdaftar: <b>${(AREAKU_CONFIG.ADMIN_HASHES || []).length}</b></p><p class="muted">Ubah di <code>config.js</code> → <code>ADMIN_HASHES</code>.</p></div>
         <div class="box card"><h2 style="font-size:20px">Reset data contoh</h2><p class="muted">Mengembalikan semua pedagang, pengguna, laporan, dan sponsor contoh.</p><button class="btn danger" data-act="reset" style="align-self:flex-start">Reset data contoh</button></div>`;
     }
   };

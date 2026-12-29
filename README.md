@@ -53,7 +53,7 @@ Buka **https://areaku.vercel.app** atau **https://mitafbr.github.io/areaku/**. K
 |---|---|
 | Pembeli | Klik **Masuk** di peta → **Lanjutkan dengan Google**, atau buka **Coba akun demo** → **Amelia** |
 | Pedagang | Klik **Untuk Pedagang** → **Masuk dengan akun Google** → **Coba akun demo** → **Mang Udin** |
-| Tim | Khusus Gmail yang terdaftar di `ADMIN_EMAILS` |
+| Tim | Khusus Gmail yang terdaftar di `ADMIN_HASHES` |
 
 Ingin melihat gerobak berjalan? Buka peta di satu tab, lalu di tab lain masuk sebagai Mang Udin → geser saklar ke **ON** → klik **Simulasi keliling**.
 
