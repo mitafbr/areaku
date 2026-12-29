@@ -3,7 +3,7 @@
 // - Jika GOOGLE_CLIENT_ID di config.js diisi: tombol resmi "Sign in with Google" (Google Identity Services).
 // - Jika kosong (mode demo): pilih akun demo atau ketik alamat Gmail.
 // - Setelah Google, pembeli & pedagang WAJIB mengisi nomor HP/WhatsApp.
-// - Admin: hanya email di ADMIN_EMAILS yang bisa masuk.
+// - Admin: hanya email yang sidiknya ada di ADMIN_HASHES yang bisa masuk.
 // Catatan produksi: verifikasi token Google di server (Supabase signInWithIdToken),
 // karena pengecekan di browser saja bisa diakali.
 // =====================================================================
@@ -12,7 +12,7 @@
   const DEMO = {
     buyer: [{ email: "amelia.jajan@gmail.com", name: "Amelia" }, { email: "rania.udinus@gmail.com", name: "Rania" }],
     seller: [{ email: "basreng.udin@areaku.id", name: "Mang Udin" }, { email: "leker.arifin@areaku.id", name: "Arifin" }, { email: "cimol.ahmad@areaku.id", name: "Ahmad Suberno" }],
-    admin: [{ email: (C.ADMIN_EMAILS || [])[0] || "admin@areaku.id", name: "Admin AREAKU" }]
+    admin: [{ email: "admin@areaku.id", name: "Admin AREAKU" }]
   };
   const TITLE = { buyer: "Masuk untuk mulai jajan", seller: "Masuk sebagai pedagang", admin: "Masuk" };
   let dlg, opts, demoPick = false, gisReady = false, onGoogle = null, gisLoad = null;
@@ -69,9 +69,9 @@
     }
   }
 
-  function done(profile) {
+  async function done(profile) {
     if (opts.role === "admin") {
-      if (!Store.isAdminEmail(profile.email)) { dlg.querySelector("#aErr").textContent = "Akun ini tidak punya akses."; if (window.FX) FX.off(); return; }
+      if (!await Store.isAdminEmail(profile.email)) { dlg.querySelector("#aErr").textContent = "Akun ini tidak punya akses."; if (window.FX) FX.off(); return; }
       Store.signIn(profile, "admin"); finish(); return;
     }
     const u = Store.signIn(profile, opts.role);

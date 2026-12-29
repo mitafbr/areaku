@@ -69,8 +69,10 @@
     user() { const s = sess(); return s ? db.users.find(u => u.id === s.uid) || null : null; },
     setPhone(phone) { const u = this.user(); if (!u) return; u.phone = phone; const v = this.me(); if (v) v.phone = phone; save(db); },
     logout() { localStorage.removeItem(SESSION); try { if (window.flutter_inappwebview) window.flutter_inappwebview.callHandler("googleSignOut"); } catch (e) {} },
-    isAdminEmail: (e) => (C.ADMIN_EMAILS || []).map(x => x.toLowerCase()).includes(String(e).toLowerCase()),
-    isAdmin() { const s = sess(), u = this.user(); return !!(s && s.role === "admin" && u && this.isAdminEmail(u.email)); },
+    async sidik(e) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(e).trim().toLowerCase())); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); },
+    async isAdminEmail(e) { return (!C.GOOGLE_CLIENT_ID && String(e).toLowerCase() === "admin@areaku.id") || (C.ADMIN_HASHES || []).includes(await this.sidik(e)); },
+    // email sudah dicocokkan saat masuk (Auth), jadi di sini cukup melihat peran sesi
+    isAdmin() { const s = sess(); return !!(s && s.role === "admin" && this.user()); },
     // ---------- pembeli
     publicVendors() { return fresh().vendors.filter(v => v.verified && !v.suspended); },
     vendor(id) { const v = db.vendors.find(x => x.id === id); return v && applySchedule(v); },

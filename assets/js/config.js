@@ -13,13 +13,15 @@ window.AREAKU_CONFIG = {
   // Login lewat tombol resmi Google (di APK: login Google native).
   GOOGLE_CLIENT_ID: "326635688784-uh78f7a22mbpim9v5th4t7do0b8mk4mn.apps.googleusercontent.com",
 
-  // Hanya email di daftar ini yang bisa membuka panel admin (alamatnya tidak ditautkan di mana pun).
-  // Gmail tim AREAKU (huruf besar/kecil tidak berpengaruh).
-  ADMIN_EMAILS: [
-    "mitafbr02@gmail.com",
-    "111202516168@mhs.dinus.ac.id",
-    "nicholasdevin9@gmail.com",
-    "4areaku@gmail.com"
+  // Hanya akun di daftar ini yang bisa membuka panel admin (alamatnya tidak ditautkan di mana pun).
+  // Isinya sidik SHA-256 dari email huruf kecil, supaya email tim tidak terbaca di kode.
+  // Membuat sidik baru, di Console browser:
+  //   Store.sidik("nama@gmail.com").then(console.log)
+  ADMIN_HASHES: [
+    "699596438a53b3d67c258f33ea4c2805b6fd507c0580046b4d27ea6fdfbcb874",
+    "0f708cb7fbff1249a42c70d224ce69e887307f42f57207272eb7087e0860f293",
+    "070952e027fd7da247a3fef1eb4f0c230e7d7d6bf3e136fb77936c86ae9f825a",
+    "0c1fc5907ecd73e6c7844d9d8ae440a8ad72026c4802e35b08bf37b24372362b"
   ],
 
   // Titik awal peta: sekitar Kampus UDINUS, Semarang
